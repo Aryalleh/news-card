@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}ساخت کارت خبری - صفحه اصلی{% endblock %}
+
+{% block extra_css %}
+<style>
+    .preview-container {
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .preview-image {
+        max-width: 100%;
+        max-height: 400px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .form-section {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .color-preview {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid #ddd;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if not authed %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-warning">
+            <div class="card-body text-center">
+                <i class="fas fa-lock fa-3x text-warning mb-3"></i>
+                <h4>دسترسی محدود</h4>
+                <p class="text-muted">{{ auth_msg }}</p>
+                <div class="d-grid gap-2 d-md-flex justify-content-center">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> ورود با توکن
+                    </a>
+                    <a href="{{ url_for('buy') }}" class="btn btn-success">
+                        <i class="fas fa-shopping-cart"></i> خرید اشتراک
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <!-- Form Section -->
+    <div class="col-lg-6">
+        <form method="POST" action="{{ url_for('generate') }}" enctype="multipart/form-data" id="cardForm">
+            
+            <!-- Basic Information -->
+            <div class="form-section">
+                <h5><i class="fas fa-edit text-primary"></i> اطلاعات اصلی</h5>
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-image text-success"></i> تصویر پس‌زمینه *
+                    </label>
+                    <input type="file" class="form-control" name="image" accept="image/*" required>
+                    <div class="form-text">فرمت‌های مجاز: JPG, PNG, WebP</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-heading text-primary"></i> عنوان خبر *
+                    </label>
+                    <textarea class="form-control" name="title" rows="2" placeholder="عنوان خبر خود را وارد کنید..." required></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-align-right text-secondary"></i> متن خبر (اختیاری)
+                    </label>
+                    <textarea class="form-control" name="body" rows="3" placeholder="متن تکمیلی یا خلاصه خبر..."></textarea>
+                </div>
+            </div>
+
+            <!-- Customization -->
+            <div class="form-section">
+                <h5><i class="fas fa-palette text-info"></i> شخصی‌سازی</h5>
+                
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-paint-brush text-danger"></i> رنگ برند
+                    </label>
+                    <div class="input-group">
+                        <input type="color" class="form-control form-control-color" name="brand_color" value="#ff0033" id="colorPicker">
+                        <input type="text" class="form-control" value="#ff0033" id="colorText">
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">
+                        <i class="fas fa-tag text-warning"></i> لوگو (اختیاری)
+                    </label>
+                    <input type="file" class="form-control" name="logo" accept="image/*">
+                    <div class="form-text">برای لوگوی رسانه یا سازمان</div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-font text-success"></i> فونت عنوان
+                            </label>
+                            <input type="file" class="form-control" name="title_font" accept=".ttf,.otf">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-font text-info"></i> فونت متن
+                            </label>
+                            <input type="file" class="form-control" name="body_font" accept=".ttf,.otf">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2 d-md-flex">
+                <button type="button" class="btn btn-outline-primary" id="previewBtn">
+                    <i class="fas fa-eye"></i> پیش‌نمایش
+                </button>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-download"></i> ایجاد و دانلود
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Preview Section -->
+    <div class="col-lg-6">
+        <div class="form-section">
+            <h5><i class="fas fa-image text-primary"></i> پیش‌نمایش</h5>
+            <div class="preview-container" id="previewContainer">
+                {% if result_url %}
+                    <img src="{{ result_url }}" class="preview-image" alt="Generated Card">
+                {% else %}
+                    <div class="text-center text-muted">
+                        <i class="fas fa-eye fa-3x mb-3"></i>
+                        <p>پیش‌نمایش کارت در اینجا نمایش داده می‌شود</p>
+                    </div>
+                {% endif %}
+            </div>
+            
+            {% if download_url %}
+            <div class="text-center mt-3">
+                <a href="{{ download_url }}" class="btn btn-primary" download>
+                    <i class="fas fa-download"></i> دانلود کارت
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- RTL Support Info -->
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <strong>پشتیبانی از متن فارسی:</strong>
+            {% if rtl_ready %}
+                <span class="text-success">فعال</span> - متون فارسی به درستی نمایش داده می‌شوند
+            {% else %}
+                <span class="text-warning">محدود</span> - برای نمایش بهتر فارسی، کتابخانه‌های RTL نصب کنید
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const colorPicker = document.getElementById('colorPicker');
+    const colorText = document.getElementById('colorText');
+    const previewBtn = document.getElementById('previewBtn');
+    const previewContainer = document.getElementById('previewContainer');
+    
+    // Color picker sync
+    colorPicker.addEventListener('change', function() {
+        colorText.value = this.value;
+    });
+    
+    colorText.addEventListener('input', function() {
+        if (/^#[0-9A-F]{6}$/i.test(this.value)) {
+            colorPicker.value = this.value;
+        }
+    });
+    
+    // Preview functionality
+    previewBtn.addEventListener('click', function() {
+        const formData = new FormData(document.getElementById('cardForm'));
+        
+        previewContainer.innerHTML = `
+            <div class="text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">در حال بارگذاری...</span>
+                </div>
+                <p class="mt-2">در حال ایجاد پیش‌نمایش...</p>
+            </div>
+        `;
+        
+        fetch('{{ url_for("preview") }}', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.url) {
+                previewContainer.innerHTML = `
+                    <img src="${data.url}" class="preview-image" alt="Preview">
+                `;
+            } else {
+                previewContainer.innerHTML = `
+                    <div class="text-center text-danger">
+                        <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                        <p>خطا: ${data.error || 'نامشخص'}</p>
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            previewContainer.innerHTML = `
+                <div class="text-center text-danger">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                    <p>خطا در ایجاد پیش‌نمایش</p>
+                </div>
+            `;
+        });
+    });
+});
+</script>
+{% endblock %}
