@@ -215,7 +215,7 @@ def create_news_card_iran_layout(
 
     # Layout constants
     margin_lr = 65
-    title_y_position = H - 233
+    title_y_position = H - 210
     body_start_y = H - 160
     body_end_y = H - 50
     max_text_width = W - (margin_lr * 2)
@@ -232,7 +232,7 @@ def create_news_card_iran_layout(
 
     # Title font: Kahroba instance "SB"
     title_font, title_size = find_optimal_title_font_size(
-        draw, shaped_title, title_font_path, max_text_width, start_size=50, min_size=16
+        draw, shaped_title, title_font_path, max_text_width, start_size=30, min_size=16
     )
     print(f"✓ Title font size: {title_size}")
 
