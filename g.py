@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (c) 2026 Aryalleh (https://github.com/Aryalleh)
+# Required Notice: keep this header in all copies. Noncommercial use only; see LICENSE and NOTICE. [id: 5b9b284c-3659-4689-9f8c-2cfd5542ca9c]
 """
 News Card Maker - Kahroba variable font (minimal changes + full justify with kashida)
 - Title: instance "SB"
